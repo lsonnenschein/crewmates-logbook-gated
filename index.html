@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive,noimageindex" />
+    <title>Crewmates Private Preview</title>
+    <script src="./config.js"></script>
+    <style>
+      :root {
+        --paper: #f7eedf;
+        --paper-deep: #eadbc3;
+        --ink: #132a42;
+        --muted: #6d655a;
+        --teal: #176b73;
+        --teal-dark: #0f4f57;
+        --coral: #b7644a;
+        --brass: #a8752e;
+        --line: rgba(82, 61, 37, 0.22);
+        --shadow: 0 28px 80px rgba(62, 45, 27, 0.2);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 25% 10%, rgba(255, 255, 255, 0.56), transparent 28rem),
+          linear-gradient(135deg, #fbf6eb 0%, #eadcc7 46%, #d7c0a0 100%);
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      body::before {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        content: "";
+        opacity: 0.28;
+        background-image:
+          linear-gradient(rgba(72, 45, 23, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(72, 45, 23, 0.04) 1px, transparent 1px);
+        background-size: 28px 28px, 28px 28px;
+      }
+
+      body.locked main,
+      body.locked .day-strip,
+      body.locked .masthead .month-count {
+        display: none;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .shell {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 auto;
+      }
+
+      .masthead {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        border-bottom: 1px solid rgba(42, 31, 20, 0.15);
+        background: rgba(247, 238, 223, 0.88);
+        backdrop-filter: blur(18px);
+      }
+
+      .masthead-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        min-height: 66px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .brand-title {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.55rem, 3vw, 2.15rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: 0;
+      }
+
+      .brand-mark {
+        color: var(--teal);
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+
+      .month-count {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--teal-dark);
+        font-size: 0.95rem;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .month-count::before {
+        display: block;
+        width: 32px;
+        height: 1px;
+        background: var(--brass);
+        content: "";
+      }
+
+      .gate {
+        display: grid;
+        min-height: calc(100svh - 66px);
+        place-items: center;
+        padding: 32px 0;
+      }
+
+      .gate-panel {
+        width: min(520px, 100%);
+        padding: clamp(26px, 5vw, 44px);
+        border: 1px solid rgba(82, 61, 37, 0.2);
+        border-radius: 8px;
+        background:
+          linear-gradient(90deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.16)),
+          var(--paper);
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 18px;
+        color: var(--coral);
+        font-size: 0.78rem;
+        font-weight: 850;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow::before {
+        display: inline-block;
+        width: 38px;
+        height: 1px;
+        background: currentColor;
+        content: "";
+      }
+
+      h1,
+      h2,
+      h3,
+      p,
+      figure {
+        margin: 0;
+      }
+
+      .gate h1,
+      .hero-title,
+      .entry-meta h2,
+      .month-head h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 900;
+        letter-spacing: 0;
+      }
+
+      .gate h1 {
+        font-size: clamp(2.5rem, 8vw, 4.3rem);
+        line-height: 0.95;
+      }
+
+      .gate-copy {
+        margin-top: 18px;
+        color: #3e372f;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.15rem;
+        line-height: 1.5;
+      }
+
+      .gate-form {
+        display: grid;
+        gap: 12px;
+        margin-top: 26px;
+      }
+
+      .gate-input {
+        width: 100%;
+        min-height: 48px;
+        border: 1px solid rgba(82, 61, 37, 0.28);
+        border-radius: 7px;
+        padding: 0 13px;
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.5);
+      }
+
+      .gate-error {
+        min-height: 20px;
+        color: var(--coral);
+        font-size: 0.92rem;
+        font-weight: 750;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 0 18px;
+        border: 1px solid rgba(15, 79, 87, 0.32);
+        border-radius: 7px;
+        color: #fff;
+        background: var(--teal);
+        box-shadow: 0 14px 30px rgba(15, 79, 87, 0.18);
+        font-weight: 850;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .button.secondary {
+        color: var(--teal-dark);
+        background: rgba(255, 255, 255, 0.34);
+        box-shadow: none;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 0.92fr) minmax(380px, 1.08fr);
+        gap: clamp(28px, 5vw, 72px);
+        align-items: center;
+        min-height: calc(100svh - 66px);
+        padding: clamp(28px, 5vw, 72px) 0 42px;
+      }
+
+      .hero-title {
+        max-width: 10ch;
+        font-size: clamp(3.6rem, 8vw, 7.7rem);
+        line-height: 0.91;
+      }
+
+      .hero-copy {
+        max-width: 35rem;
+        margin-top: 24px;
+        color: #3e372f;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.08rem, 2vw, 1.36rem);
+        line-height: 1.52;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 28px;
+      }
+
+      .feature,
+      .entry-photo-card,
+      .logbook,
+      .tile {
+        border: 1px solid rgba(82, 61, 37, 0.18);
+        border-radius: 8px;
+        background: rgba(250, 242, 229, 0.74);
+        box-shadow: 0 14px 36px rgba(62, 45, 27, 0.1);
+      }
+
+      .feature {
+        position: relative;
+        padding: clamp(16px, 2vw, 24px);
+        background:
+          linear-gradient(90deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.16)),
+          var(--paper);
+        box-shadow: var(--shadow);
+      }
+
+      .feature-image,
+      .entry-photo-card img,
+      .tile img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        background: var(--paper-deep);
+      }
+
+      .feature-image {
+        overflow: hidden;
+        border: 1px solid rgba(76, 53, 31, 0.24);
+        border-radius: 6px;
+      }
+
+      .feature-caption {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 14px;
+        padding-top: 18px;
+        align-items: start;
+      }
+
+      .day-seal {
+        display: grid;
+        width: 58px;
+        height: 58px;
+        place-items: center;
+        border: 2px solid rgba(168, 117, 46, 0.56);
+        border-radius: 50%;
+        color: var(--ink);
+        background: #f8f0e3;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.2rem;
+        font-weight: 900;
+      }
+
+      .feature-caption h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.55rem, 3vw, 2.3rem);
+        line-height: 1.08;
+        letter-spacing: 0;
+      }
+
+      .feature-caption p,
+      .caption-line,
+      .tile p {
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .entry-panel {
+        scroll-margin-top: 82px;
+        border-block: 1px solid var(--line);
+        padding: clamp(30px, 5vw, 54px) 0;
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      .entry-grid {
+        display: grid;
+        grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1.28fr);
+        gap: clamp(24px, 4vw, 52px);
+        align-items: start;
+      }
+
+      .entry-meta {
+        position: sticky;
+        top: 92px;
+      }
+
+      .entry-meta h2 {
+        max-width: 12ch;
+        font-size: clamp(2.35rem, 4.6vw, 4.2rem);
+        line-height: 0.98;
+      }
+
+      .mission {
+        margin-top: 18px;
+        color: var(--teal-dark);
+        font-size: 1.02rem;
+        font-weight: 850;
+        line-height: 1.42;
+      }
+
+      .flavor {
+        margin-top: 18px;
+        color: var(--coral);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.22rem, 2.5vw, 1.8rem);
+        font-style: italic;
+        line-height: 1.22;
+      }
+
+      .entry-content {
+        display: grid;
+        gap: 18px;
+      }
+
+      .entry-spread {
+        display: grid;
+        grid-template-columns: minmax(220px, 0.92fr) minmax(0, 1.08fr);
+        gap: clamp(16px, 2.4vw, 26px);
+        align-items: stretch;
+      }
+
+      .entry-photo-card {
+        overflow: hidden;
+      }
+
+      .entry-photo-note {
+        padding: 13px 15px 15px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 0.98rem;
+        font-style: italic;
+        line-height: 1.35;
+      }
+
+      .logbook {
+        padding: clamp(22px, 3vw, 34px);
+        background:
+          linear-gradient(90deg, transparent 0 48px, rgba(19, 42, 66, 0.06) 49px, transparent 50px),
+          repeating-linear-gradient(0deg, transparent 0 35px, rgba(19, 42, 66, 0.08) 36px),
+          rgba(251, 245, 234, 0.78);
+      }
+
+      .logbook p {
+        color: #322b24;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.18rem, 2.4vw, 1.65rem);
+        line-height: 1.58;
+      }
+
+      .caption-line {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        font-size: 0.94rem;
+      }
+
+      .entry-details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        padding: 16px 18px 18px;
+        border: 1px solid rgba(82, 61, 37, 0.16);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.28);
+      }
+
+      .label {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 0.76rem;
+        font-weight: 900;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .crew-row,
+      .role-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .crew-chip,
+      .role-chip {
+        max-width: 100%;
+        border: 1px solid rgba(23, 107, 115, 0.2);
+        border-radius: 999px;
+        padding: 8px 11px;
+        color: var(--teal-dark);
+        background: rgba(255, 255, 255, 0.36);
+        font-size: 0.88rem;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+      }
+
+      .role-chip {
+        border-color: rgba(183, 100, 74, 0.22);
+        color: #6e3b2c;
+      }
+
+      .day-strip {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 18px 0 22px;
+      }
+
+      .day-button {
+        flex: 0 0 auto;
+        width: 42px;
+        height: 42px;
+        border: 1px solid rgba(82, 61, 37, 0.18);
+        border-radius: 50%;
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.34);
+        font-size: 0.9rem;
+        font-weight: 900;
+        cursor: pointer;
+      }
+
+      .day-button:hover,
+      .day-button.active {
+        color: #fff;
+        border-color: var(--teal);
+        background: var(--teal);
+      }
+
+      .month {
+        padding: clamp(34px, 6vw, 72px) 0 76px;
+      }
+
+      .month-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+
+      .month-head h2 {
+        font-size: clamp(2rem, 5vw, 4rem);
+        line-height: 1;
+      }
+
+      .month-head p {
+        max-width: 31rem;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(16px, 2vw, 24px);
+      }
+
+      .tile {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        overflow: hidden;
+        min-height: 100%;
+        padding: 0;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .tile-body {
+        padding: 14px 15px 16px;
+      }
+
+      .tile-kicker {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        color: var(--coral);
+        font-size: 0.75rem;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .tile h3 {
+        margin-top: 8px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.18rem;
+        line-height: 1.12;
+      }
+
+      .tile p {
+        margin-top: 8px;
+        font-size: 0.9rem;
+      }
+
+      @media (max-width: 920px) {
+        .hero,
+        .entry-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero {
+          min-height: auto;
+        }
+
+        .entry-meta {
+          position: static;
+        }
+
+        .gallery {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 620px) {
+        .shell {
+          width: min(100% - 24px, 1180px);
+        }
+
+        .masthead-inner,
+        .month-head,
+        .brand {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .masthead-inner {
+          gap: 6px;
+          padding: 12px 0;
+        }
+
+        .brand {
+          gap: 4px;
+        }
+
+        .month-count::before {
+          display: none;
+        }
+
+        .entry-spread,
+        .entry-details,
+        .gallery {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body class="locked">
+    <header class="masthead">
+      <div class="shell masthead-inner">
+        <div class="brand" aria-label="Crewmates private preview">
+          <div class="brand-title">Crewmates</div>
+          <div class="brand-mark">Private Preview</div>
+        </div>
+        <div class="month-count">30 generated entries</div>
+      </div>
+    </header>
+
+    <section class="shell gate" id="gate" aria-labelledby="gate-title">
+      <div class="gate-panel">
+        <p class="eyebrow">Friends-only preview</p>
+        <h1 id="gate-title">Access code, please.</h1>
+        <p class="gate-copy">
+          The journal is encrypted in the browser. Enter the code to open the illustrated logbook.
+        </p>
+        <form class="gate-form" id="gate-form">
+          <input class="gate-input" id="gate-input" type="password" autocomplete="off" placeholder="Access code" />
+          <button class="button" type="submit" id="gate-button">Open logbook</button>
+          <p class="gate-error" id="gate-error" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <main>
+      <section class="shell hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Private month at sea</p>
+          <h1 class="hero-title" id="page-title">Tiny missions, remembered well.</h1>
+          <p class="hero-copy">
+            A month of ordinary avoided things, turned into crew photos, field notes, and one next action at a time.
+          </p>
+          <div class="hero-actions">
+            <a class="button" href="#entry">Open today's page</a>
+            <a class="button secondary" href="#month">Scan the month</a>
+          </div>
+        </div>
+
+        <figure class="feature" aria-label="Featured commemoration">
+          <img class="feature-image" id="feature-image" alt="" />
+          <figcaption class="feature-caption">
+            <div class="day-seal" id="feature-day">1</div>
+            <div>
+              <h2 id="feature-title"></h2>
+              <p id="feature-caption"></p>
+            </div>
+          </figcaption>
+        </figure>
+      </section>
+
+      <nav class="shell day-strip" id="day-strip" aria-label="Journal days"></nav>
+
+      <section class="entry-panel" id="entry" aria-labelledby="entry-title">
+        <div class="shell entry-grid">
+          <div class="entry-meta">
+            <p class="eyebrow" id="entry-kicker">Day 1</p>
+            <h2 id="entry-title"></h2>
+            <p class="mission" id="entry-mission"></p>
+            <p class="flavor" id="entry-flavor"></p>
+          </div>
+
+          <div class="entry-content">
+            <div class="entry-spread">
+              <figure class="entry-photo-card">
+                <img id="entry-image" alt="" />
+                <figcaption class="entry-photo-note" id="entry-photo-note"></figcaption>
+              </figure>
+
+              <article class="logbook" aria-label="Logbook entry">
+                <p id="entry-logbook"></p>
+                <p class="caption-line" id="entry-caption"></p>
+              </article>
+            </div>
+
+            <div class="entry-details">
+              <div>
+                <p class="label">Crew aboard</p>
+                <div class="crew-row" id="entry-crew"></div>
+              </div>
+
+              <div>
+                <p class="label">Jobs they were given</p>
+                <div class="role-list" id="entry-roles"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="shell month" id="month" aria-labelledby="month-title">
+        <div class="month-head">
+          <h2 id="month-title">The Month</h2>
+          <p>
+            Some days are a single brave knock, and some are the whole crew piling into the photo.
+          </p>
+        </div>
+        <div class="gallery" id="gallery"></div>
+      </section>
+    </main>
+
+    <script>
+      const config = window.CREW_GATE_CONFIG;
+      let entries = [];
+      let cryptoKey;
+      const imageCache = new Map();
+      const state = {
+        activeDay: Number(new URLSearchParams(window.location.search).get("day")) || 1,
+      };
+
+      const nodes = {
+        gate: document.querySelector("#gate"),
+        form: document.querySelector("#gate-form"),
+        input: document.querySelector("#gate-input"),
+        button: document.querySelector("#gate-button"),
+        error: document.querySelector("#gate-error"),
+        featureImage: document.querySelector("#feature-image"),
+        featureDay: document.querySelector("#feature-day"),
+        featureTitle: document.querySelector("#feature-title"),
+        featureCaption: document.querySelector("#feature-caption"),
+        entryKicker: document.querySelector("#entry-kicker"),
+        entryTitle: document.querySelector("#entry-title"),
+        entryMission: document.querySelector("#entry-mission"),
+        entryFlavor: document.querySelector("#entry-flavor"),
+        entryImage: document.querySelector("#entry-image"),
+        entryPhotoNote: document.querySelector("#entry-photo-note"),
+        entryCrew: document.querySelector("#entry-crew"),
+        entryRoles: document.querySelector("#entry-roles"),
+        entryLogbook: document.querySelector("#entry-logbook"),
+        entryCaption: document.querySelector("#entry-caption"),
+        dayStrip: document.querySelector("#day-strip"),
+        gallery: document.querySelector("#gallery"),
+      };
+
+      function b64ToBytes(value) {
+        return Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
+      }
+
+      async function deriveKey(password) {
+        const material = await crypto.subtle.importKey(
+          "raw",
+          new TextEncoder().encode(password),
+          "PBKDF2",
+          false,
+          ["deriveKey"],
+        );
+        return crypto.subtle.deriveKey(
+          {
+            name: "PBKDF2",
+            salt: b64ToBytes(config.salt),
+            iterations: config.iterations,
+            hash: "SHA-256",
+          },
+          material,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["decrypt"],
+        );
+      }
+
+      async function decryptRecord(buffer) {
+        const bytes = new Uint8Array(buffer);
+        const iv = bytes.slice(0, 12);
+        const tag = bytes.slice(12, 28);
+        const ciphertext = bytes.slice(28);
+        const combined = new Uint8Array(ciphertext.length + tag.length);
+        combined.set(ciphertext);
+        combined.set(tag, ciphertext.length);
+        return crypto.subtle.decrypt({ name: "AES-GCM", iv }, cryptoKey, combined);
+      }
+
+      async function decryptJson(path) {
+        const response = await fetch(path, { cache: "no-store" });
+        const decrypted = await decryptRecord(await response.arrayBuffer());
+        return JSON.parse(new TextDecoder().decode(decrypted));
+      }
+
+      async function imageUrl(entry) {
+        if (imageCache.has(entry.day)) return imageCache.get(entry.day);
+        const response = await fetch(entry.imageFile);
+        const decrypted = await decryptRecord(await response.arrayBuffer());
+        const url = URL.createObjectURL(new Blob([decrypted], { type: entry.imageMime }));
+        imageCache.set(entry.day, url);
+        return url;
+      }
+
+      function createElement(tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text) element.textContent = text;
+        return element;
+      }
+
+      function setList(container, items, className) {
+        container.replaceChildren(...items.map((item) => createElement("span", className, item)));
+      }
+
+      function renderDayStrip() {
+        nodes.dayStrip.replaceChildren(
+          ...entries.map((entry) => {
+            const button = document.createElement("button");
+            button.className = "day-button";
+            button.type = "button";
+            button.textContent = entry.day;
+            button.setAttribute("aria-label", `Open day ${entry.day}: ${entry.title}`);
+            button.dataset.day = String(entry.day);
+            button.addEventListener("click", () => setActiveDay(entry.day, true));
+            return button;
+          }),
+        );
+      }
+
+      function renderGallery() {
+        nodes.gallery.replaceChildren(
+          ...entries.map((entry) => {
+            const tile = document.createElement("button");
+            tile.className = "tile";
+            tile.type = "button";
+            tile.dataset.day = String(entry.day);
+            tile.setAttribute("aria-label", `Open ${entry.title}`);
+
+            const image = document.createElement("img");
+            image.alt = `${entry.title} illustration`;
+            image.loading = "lazy";
+            imageUrl(entry).then((url) => {
+              image.src = url;
+            });
+
+            const body = createElement("div", "tile-body");
+            const kicker = createElement("div", "tile-kicker");
+            kicker.append(createElement("span", null, `Day ${entry.day}`));
+            kicker.append(createElement("span", null, entry.crew.length > 2 ? "Crew photo" : "Vignette"));
+            body.append(kicker);
+            body.append(createElement("h3", null, entry.title));
+            body.append(createElement("p", null, entry.flavorText));
+
+            tile.append(image, body);
+            tile.addEventListener("click", () => setActiveDay(entry.day, true));
+            return tile;
+          }),
+        );
+      }
+
+      async function setActiveDay(day, shouldScroll) {
+        const entry = entries.find((item) => item.day === day) || entries[0];
+        state.activeDay = entry.day;
+        const url = await imageUrl(entry);
+
+        nodes.featureImage.src = url;
+        nodes.featureImage.alt = `${entry.title} commemoration`;
+        nodes.featureDay.textContent = entry.day;
+        nodes.featureTitle.textContent = entry.title;
+        nodes.featureCaption.textContent = entry.caption;
+        nodes.entryKicker.textContent = `Day ${entry.day}`;
+        nodes.entryTitle.textContent = entry.title;
+        nodes.entryMission.textContent = entry.mission;
+        nodes.entryFlavor.textContent = entry.flavorText;
+        nodes.entryImage.src = url;
+        nodes.entryImage.alt = `${entry.title} logbook photo`;
+        nodes.entryPhotoNote.textContent = entry.caption;
+        nodes.entryLogbook.textContent = entry.logbookEntry;
+        nodes.entryCaption.textContent = entry.caption;
+        setList(nodes.entryCrew, entry.crew, "crew-chip");
+        setList(nodes.entryRoles, entry.roles, "role-chip");
+
+        document.querySelectorAll("[data-day]").forEach((node) => {
+          const isActive = Number(node.dataset.day) === entry.day;
+          node.classList.toggle("active", isActive);
+          if (node.classList.contains("day-button")) {
+            node.setAttribute("aria-current", isActive ? "true" : "false");
+          }
+        });
+
+        const current = new URL(window.location.href);
+        current.searchParams.set("day", String(entry.day));
+        window.history.replaceState({}, "", current);
+
+        if (shouldScroll) {
+          document.querySelector("#entry").scrollIntoView({ block: "start", behavior: "smooth" });
+        }
+      }
+
+      async function unlock(password) {
+        nodes.button.disabled = true;
+        nodes.button.textContent = "Opening...";
+        nodes.error.textContent = "";
+        try {
+          cryptoKey = await deriveKey(password);
+          entries = await decryptJson(config.payload);
+          document.body.classList.remove("locked");
+          nodes.gate.hidden = true;
+          renderDayStrip();
+          renderGallery();
+          await setActiveDay(state.activeDay, false);
+        } catch {
+          nodes.error.textContent = "That code did not open this logbook.";
+          nodes.input.select();
+        } finally {
+          nodes.button.disabled = false;
+          nodes.button.textContent = "Open logbook";
+        }
+      }
+
+      nodes.form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        unlock(nodes.input.value.trim());
+      });
+    </script>
+  </body>
+</html>
